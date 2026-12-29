@@ -1,4 +1,4 @@
-import {useContext, useEffect, useState} from 'react';
+import {useCallback, useContext, useEffect, useState} from 'react';
 import {Line} from "react-chartjs-2";
 import {Chart} from 'chart.js';
 import ChartDataLabels from "chartjs-plugin-datalabels";
@@ -16,9 +16,9 @@ const Future = observer(() => {
 
     const [weather, setWeather] = useState(null);
     const [options, setOptions] = useState(null);
-    const {temps, images, time} = data.selectedDay.rez;
+    const {temps, images, descriptions, time} = data.selectedDay.rez;
 
-    const chart = (temps, gradient, time) => {
+    const chart = useCallback((temps, gradient, time) => {
         setWeather({
             labels: time,
             datasets: [
@@ -67,6 +67,9 @@ const Future = observer(() => {
                 },
                 datalabels: {
                     color: '#343E3D',
+                    backgroundColor: 'rgba(245, 245, 245, 0.96)',
+                    borderRadius: 2,
+                    padding: 2,
                     formatter: (val) => {
                         return val + ` ${data.temp !== 'metric' ? `\u2109` : '\u2103'}`
                     },
@@ -78,13 +81,13 @@ const Future = observer(() => {
                             }
                         },
                         value: {
-                            color: 'gray',
+                            color: '#343E3D',
                         }
                     }
                 },
             },
         })
-    };
+    }, [data.temp]);
 
 
     useEffect(() => {
@@ -94,14 +97,14 @@ const Future = observer(() => {
         gradient.addColorStop(.6, 'rgba(12,22,98,.6)');
         gradient.addColorStop(1, 'rgba(12,22,98, 1)');
         chart(temps, gradient, time)
-    }, [temps]);
+    }, [chart, temps, time]);
 
     return (
         <div>
             <div className="weather_icons">
                 {
                     images.map((img, index) => {
-                        return <Image src={icons[`${img}`]} alt="weather icon" key={index}/>
+                        return <Image src={icons[`${img}`]} alt={descriptions[index]} key={index}/>
 
                     })
                 }

@@ -1,6 +1,6 @@
 {
-  "short_name": "React weather App",
-  "name": "React weather test app",
+  "short_name": "Weather",
+  "name": "Weather App - Local Forecast",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +20,6 @@
   ],
   "start_url": "./",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#2a86d7",
+  "background_color": "#2a86d7"
 }

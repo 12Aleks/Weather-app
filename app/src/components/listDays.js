@@ -12,23 +12,26 @@ const ListDays = observer(({day, index, setSelected}) => {
     const {data} = useContext(Context);
     const {t} = useTranslation();
 
-    const {long, weekday} = convert(data.today.lang, day.dt);
+    const {long, weekday} = convert(data.today.lang, day.dt, data.today.timezoneOffset);
 
-    const getDay = async (select, long, weekday) => {
+    const getDay = (select, long, weekday) => {
         data.setActive(select)
         setSelected({
-            rez: await weekWeather(data.week.list, select),
+            rez: weekWeather(data.week.list, select),
             dayDate: {long, weekday}
         });
     };
-
     return (
-        <div style={{width: 20 + '%'}} className={data.active === index? 'day active': 'day'}  onClick={() => getDay(index, long, weekday)}>
+        <div
+            style={{width: 20 + '%'}}
+            className={data.active === index? 'day active': 'day'}
+            onClick={() => getDay(index, long, weekday)}
+        >
             {index ? <div><p>{weekday}</p>
                     <p>{long}</p></div>:
                 <div><p className='today'>{t('Today')}</p></div>
             }
-            <Image src={icons[`${day.weather[0].icon}`]} alt="weather icon"/>
+            <Image src={icons[`${day.weather[0].icon}`]} alt={day.weather[0].description}/>
             <MinMax  state={day}/>
         </div>
     );

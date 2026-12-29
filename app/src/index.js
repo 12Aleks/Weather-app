@@ -5,7 +5,9 @@ import './i18n';
 import './style/style.scss'
 import useIndex from "./store/index";
 import firebase  from "firebase/app";
+import {getLanguage} from "./location";
 
+document.documentElement.lang = getLanguage();
 
 // Initialize Firebase
 firebase.initializeApp({

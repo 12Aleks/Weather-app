@@ -1,6 +1,6 @@
 .ToggleSwitch{
   background: linear-gradient(#ccc, #eee);
-  border: 1px solid #ccc;
+  border: 1px solid #343E3D;
   height: 25px;
   width: 50px;
   border-radius: 1em;
@@ -9,6 +9,7 @@
   top: 68px;
   right: 0;
   cursor: pointer;
+
   .knob {
     position: relative;
     width: 23px;

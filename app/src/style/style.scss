@@ -4,28 +4,29 @@
 
 $lightGrey: whitesmoke;
 $onix: #343E3D;
-$borderColor: #7575757a;
+$borderColor: $onix;
 
 * {
   box-sizing: border-box;
 }
 
 body {
-  overflow: hidden;
-  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 100%;
   margin: 0;
   padding: 0;
 }
 
 
 #root {
-  height: 100vh;
+  min-height: 100vh;
   width: 100%;
 }
 
 h1, h3, p {
   letter-spacing: 1.2px;
-  color: #fff;
+  color: $onix;
   text-transform: uppercase;
   text-align: center;
 }
@@ -34,6 +35,10 @@ h1 {
   font: 200 clamp(2rem, 2vw, 2.25rem) Oswald, sans-serif;
   margin: .5rem 0;
 }
+
+p.weather-date {
+  margin: 0 0 .5rem;
+}
 h3{
   font: 200 clamp(1rem, 2vw, 1.125rem) Oswald, sans-serif;
   margin: .5rem 0;
@@ -41,20 +46,25 @@ h3{
 p {
   font: 300 clamp(.75rem, 2vw, 1rem) Oswald, sans-serif;
   margin: 1rem 0;
-  text-shadow: 0 0 .5px black;
 }
 
 .container-fluid {
   background-color: #2a86d7;
   background-size: cover;
   background-repeat: no-repeat;
-  height: 100%;
+  min-height: 100vh;
+  height: auto;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
   z-index: 1;
+
+  > .row {
+    width: 100%;
+    min-width: 0;
+  }
 
   &:before {
     content: "";
@@ -75,16 +85,27 @@ p {
     align-items: center;
     flex-direction: column;
     padding: 15px;
-    background: #b7b7b1ba;
+    background: rgba(245, 245, 245, .5);
     box-shadow: 0 0 35px rgba($onix, 0.4);
     max-width: 650px;
-    width: 100vw;
+    width: 100%;
     min-height: fit-content;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: auto;
     border-radius: 20px;
     overflow: hidden;
     position: relative;
     z-index: 100;
     transition: box-shadow 350ms;
+
+    &.loading {
+      min-height: 600px;
+
+      @media (max-width: 430px) {
+        min-height: 655px;
+      }
+    }
 
     &:hover {
       box-shadow: 0 0 10px rgba($onix, 0.4);
@@ -98,6 +119,7 @@ p {
     }
     .main_wrapper {
       width: 100%;
+      min-width: 0;
       position: relative;
 
       .current_wrapper, .current_wrapper .min_max {
@@ -114,6 +136,7 @@ p {
       .main {
         height: fit-content;
         width: 100%;
+        min-width: 0;
         position: relative;
 
         .data {
@@ -123,19 +146,34 @@ p {
           align-items: center;
           border-top: 2px solid $borderColor;
           border-bottom: 2px solid $borderColor;
-          p.hover{
+          .hover {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            color: $onix;
             cursor: pointer;
+            font: 300 clamp(.75rem, 2vw, 1rem) Oswald, sans-serif;
+            letter-spacing: 1.2px;
+            margin: 1rem 0;
+            padding: 0;
+            text-transform: uppercase;
 
             &:hover {
               transition: all .7s;
-              color: $borderColor;
+              color: $onix;
             }
+
           }
         }
 
         .futureDay {
+          width: 100%;
+          min-width: 0;
+          overflow: hidden;
+
           canvas#canvas {
             max-height: 150px;
+            max-width: 100%;
           }
         }
 
@@ -189,8 +227,8 @@ p {
               margin: 45px auto 15px;
               padding: 0 15px;
               text-align: center;
-              color: #fff;
-              text-shadow: 0 0 1px #000;
+              color: $onix;
+              text-shadow: none;
 
               span {
                 font: 200 clamp(3rem, 5vw, 3.125rem)/50px 'Oswald', sans-serif;
@@ -261,10 +299,12 @@ p {
             background: rgb(150 150 150 / 44%);
             transition: all .7s;
           }
+
         }
 
         .day.active {
           background: rgb(150 150 150 / 44%);
+          border: 2px solid $onix;
           transition: all .7s;
           -webkit-box-shadow: inset 0 0 3px -1px rgba(0,0,0,0.3);
           box-shadow: inset 0 0 3px -1px rgba(0,0,0,0.3);
@@ -283,7 +323,7 @@ p {
         border: 1px solid $borderColor;
         font: 200 16px/16px "Oswald", sans-serif;
         letter-spacing: 1.5px;
-        color: #ffffff;
+        color: $onix;
         font-size: 16px;
         outline: none;
         text-align: center;
@@ -293,13 +333,17 @@ p {
         &:focus{
           box-shadow: none;
         }
+        &:focus::placeholder {
+          color: transparent;
+        }
       }
 
 
       button {
         margin-left: 5px;
-        background: $borderColor;
-        border-color: $borderColor;
+        background: $onix;
+        border-color: $onix;
+        color: #fff;
         height: 32px;
         text-transform: uppercase;
         font: 200 14px/14px 'Oswald', sans-serif;
@@ -314,8 +358,8 @@ p {
         &:active{
           color: #fff;
           box-shadow: none !important;
-          background-color: $borderColor;
-          border-color: $borderColor;
+          background-color: darken($onix, 10%);
+          border-color: darken($onix, 10%);
         }
       }
     }
@@ -394,6 +438,118 @@ p {
     }
   }
 }
+
+@media (max-width: 430px) {
+  .container-fluid .wrapper {
+    padding: 12px;
+  }
+
+  .container-fluid .wrapper .main_wrapper .main {
+    .data {
+      flex-wrap: wrap;
+      justify-content: center;
+
+      > p:first-child {
+        flex: 0 0 100%;
+        margin: .5rem 0;
+      }
+
+      .form {
+        flex: 1 1 100%;
+        min-width: 0;
+        margin-bottom: .5rem;
+
+        .form-control {
+          flex: 1 1 0;
+          min-width: 0;
+          width: auto;
+        }
+
+        button {
+          flex: 0 0 auto;
+          width: auto;
+        }
+      }
+    }
+
+    .ToggleSwitch {
+      position: relative;
+      top: auto;
+      right: auto;
+      margin: 8px 0 0 auto;
+    }
+
+    .current_wrapper {
+      .img_wrapper .min_max {
+        flex-direction: column;
+
+        p {
+          margin: 3px 0;
+        }
+      }
+
+      .temp_wrapper h2.temp {
+        font-size: 4rem;
+        line-height: 65px;
+        padding: 0 6px;
+        margin-top: 25px;
+
+        span {
+          font-size: 2.5rem;
+          line-height: 45px;
+        }
+      }
+    }
+
+    .future_wrapper {
+      justify-content: flex-start;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+
+      .day {
+        flex: 0 0 68px;
+        padding: 8px 5px;
+
+        .min_max {
+          flex-direction: column;
+
+          p {
+            margin: 2px 0;
+          }
+
+          p:nth-child(1) {
+            margin-right: 0;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 350px) {
+  .container-fluid .wrapper .main_wrapper .main .current_wrapper {
+    flex-direction: column;
+
+    .img_wrapper,
+    .temp_wrapper {
+      width: 100%;
+    }
+  }
+}
+
+.error .wrapper div.error {
+  h1,
+  h2,
+  p {
+    color: #fff;
+  }
+
+  h2 {
+    font: 200 clamp(1rem, 2vw, 1.125rem) Oswald, sans-serif;
+    margin: .5rem 0;
+  }
+}
+
 .error{
   .wrapper{
     justify-content: center;
@@ -403,6 +559,12 @@ p {
       min-height: 200px;
       background-color: #dc3545;
       padding: 15px;
+
+      h1,
+      h3,
+      p {
+        color: #fff;
+      }
     }
 
     button{
@@ -416,8 +578,9 @@ p {
       input.form-control{
         width: 60%;
         background: #fff;
-        color: gray;
+        color: $onix;
       }
+
       button{
         max-width: 40%;
         height: 35px;

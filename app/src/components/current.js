@@ -14,7 +14,7 @@ const Current = observer(() => {
     return (
         <div className="current_wrapper">
             <div className='img_wrapper'>
-                <Image src={icons[`${icon}`]} alt="weather icon"/>
+                <Image src={icons[`${icon}`]} alt={description}/>
                 <div className='min_max'>
                     <p>{t('Sunrise')}: {data.today.sunrise}</p>
                     <p>{t('Sunset')}: {data.today.sunset}</p>

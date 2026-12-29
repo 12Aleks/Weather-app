@@ -9,28 +9,29 @@ const Forms = observer(() => {
     const {t} = useTranslation();
     const [value, setValue] = useState('');
 
-    function updateValue(e) {
-        e.preventDefault();
-        setValue(e.target.value)
-    }
+    function submitForm(event) {
+        event.preventDefault();
+        const city = value.trim();
+        if (!city) return;
 
-    function submitForm() {
-        data.setCity(value);
+        data.setCity(city);
         setValue('')
     }
 
     return (
-        <div className='form'>
+        <Form className='form' onSubmit={submitForm}>
             <Form.Control
                 type="text"
                 value={value}
                 placeholder={t('enter')}
-                onChange={updateValue}
+
+                required
+                onChange={event => setValue(event.target.value)}
             />
-            <Button variant="primary" onClick={() => submitForm()}>
-             {t('Submit')}
+            <Button type="submit" variant="primary">
+                {t('Submit')}
             </Button>
-        </div>
+        </Form>
     );
 });
 
