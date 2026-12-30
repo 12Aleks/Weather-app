@@ -1,5 +1,15 @@
 import {getCityCoordinates} from './weatherApi';
 
+export const LANGUAGE_OPTIONS = [
+    {code: 'en', label: 'EN'},
+    {code: 'pl', label: 'PL'},
+    {code: 'ru', label: 'RU'},
+    {code: 'uk', label: 'UK'},
+    {code: 'fr', label: 'FR'},
+];
+
+const LANGUAGE_PREFERENCE_KEY = 'weather-language';
+
 export async function getLocation(value) {
     if (value) {
         return getCityCoordinates(value);
@@ -15,12 +25,34 @@ export async function getLocation(value) {
 }
 
 export function getLanguage() {
+    if (typeof localStorage !== 'undefined') {
+        try {
+            const preferredLanguage = localStorage.getItem(LANGUAGE_PREFERENCE_KEY);
+            if (LANGUAGE_OPTIONS.some(option => option.code === preferredLanguage)) {
+                return preferredLanguage;
+            }
+        } catch (error) {
+            console.warn('Could not access the language preference.', error);
+        }
+    }
+
     const language = typeof navigator !== 'undefined' && navigator.language
         ? navigator.language.slice(0, 2).toLowerCase()
         : 'en';
-    const supportedLanguages = ['en', 'ru', 'pl', 'uk', 'fr'];
 
-    return supportedLanguages.includes(language) ? language : 'en';
+    return LANGUAGE_OPTIONS.some(option => option.code === language) ? language : 'en';
+}
+
+export function saveLanguagePreference(language) {
+    if (!LANGUAGE_OPTIONS.some(option => option.code === language)) {
+        throw new Error(`Unsupported language: ${language}`);
+    }
+
+    try {
+        localStorage.setItem(LANGUAGE_PREFERENCE_KEY, language);
+    } catch (error) {
+        console.warn('Could not save the language preference.', error);
+    }
 }
 
 export function weekWeather(forecast, index) {

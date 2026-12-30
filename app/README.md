@@ -1,6 +1,6 @@
 # Weather App
 
-A responsive weather forecast built with React, MobX, Chart.js, and OpenWeather. It supports city search, browser geolocation, localized weather details, daily forecasts, and temperature-unit switching.
+A responsive weather forecast built with React, MobX, Chart.js, and OpenWeather. It supports city search, browser geolocation, daily forecasts, temperature-unit switching, and English, Polish, Russian, Ukrainian, and French UI languages.
 
 ## Requirements
 
@@ -21,6 +21,8 @@ A responsive weather forecast built with React, MobX, Chart.js, and OpenWeather.
 3. Start the development server with `npm start`.
 
 The app runs at `http://localhost:3000`. Geolocation requires browser permission and a secure context (localhost is allowed).
+
+The interface initially follows the browser language. Use the language selector to switch languages; the selected language is saved in the browser.
 
 ## Checks
 

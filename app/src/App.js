@@ -1,5 +1,5 @@
 import  {useCallback, useContext, useEffect, useRef, useState} from 'react';
-import {Col, Container, Row} from "react-bootstrap";
+import {Col, Container, Dropdown, Row} from "react-bootstrap";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {observer} from "mobx-react-lite";
 import {runInAction} from "mobx";
@@ -10,7 +10,7 @@ import Future from "./components/future";
 import SunLoader from "./components/SunLoader";
 import {useTranslation} from "react-i18next";
 
-import {convert, formatTime, getLanguage, getLocation} from "./location";
+import {convert, formatTime, getLanguage, getLocation, LANGUAGE_OPTIONS, saveLanguagePreference} from "./location";
 import {getSeasonalBackground} from "./season";
 import {loadSavedCity, saveCityPreference} from "./cityPreference";
 import {Context} from "./index";
@@ -19,18 +19,19 @@ import {getWeatherData} from "./weatherApi";
 
 const App = observer(() => {
     const {data} = useContext(Context);
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
+    const lang = (i18n.resolvedLanguage || i18n.language || getLanguage()).slice(0, 2).toLowerCase();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const lang = getLanguage();
     const requestId = useRef(0);
     const activeTemp = useRef(data.temp);
     const restoredCity = useRef(false);
+    const previousLanguage = useRef(lang);
 
-    const getLocationsWeather = useCallback(async (temp, city) => {
+    const getLocationsWeather = useCallback(async (temp, city, {silent = false} = {}) => {
         const currentRequestId = ++requestId.current;
         const isUnitRefresh = data.today && temp !== data.temp;
-        if (!isUnitRefresh) setLoading(true);
+        if (!isUnitRefresh && !silent) setLoading(true);
         setError(null);
 
         try {
@@ -102,7 +103,19 @@ const App = observer(() => {
 
     const retryWeather = () => getLocationsWeather(activeTemp.current, data.city);
 
+    const updateLanguage = nextLanguage => {
+        saveLanguagePreference(nextLanguage);
+        i18n.changeLanguage(nextLanguage);
+    };
+
     useEffect(() => {
+        document.documentElement.lang = lang;
+    }, [lang]);
+
+    useEffect(() => {
+        const languageChanged = previousLanguage.current !== lang;
+        previousLanguage.current = lang;
+
         if (!restoredCity.current) {
             restoredCity.current = true;
             const savedCity = data.city ? '' : loadSavedCity();
@@ -112,8 +125,10 @@ const App = observer(() => {
             }
         }
 
-        getLocationsWeather(activeTemp.current, data.city);
-    }, [data, data.city, getLocationsWeather]);
+        getLocationsWeather(activeTemp.current, data.city, {
+            silent: languageChanged && Boolean(data.today),
+        });
+    }, [data, data.city, getLocationsWeather, lang]);
 
     const updateSelected = value => {
         data.setSelectedDay(value);
@@ -150,6 +165,24 @@ const App = observer(() => {
             <Row>
                 <Col md={12} className="px-md-0">
                     <div className={loading ? 'wrapper loading' : 'wrapper'}>
+                        <div className="language-control">
+                            <Dropdown alignRight onSelect={updateLanguage}>
+                                <Dropdown.Toggle
+                                    id="language-picker"
+                                    aria-label={t('Language')}
+                                    className="language-toggle"
+                                    variant="light">
+                                    {lang.toUpperCase()}
+                                </Dropdown.Toggle>
+                                <Dropdown.Menu className="language-menu">
+                                    {LANGUAGE_OPTIONS.map(({code, label}) => (
+                                        <Dropdown.Item key={code} eventKey={code} active={code === lang}>
+                                            {label}
+                                        </Dropdown.Item>
+                                    ))}
+                                </Dropdown.Menu>
+                            </Dropdown>
+                        </div>
                         {loading  ? <SunLoader size={96} text={t('Loading weather')} /> : error? <div className='main_wrapper'><Error error={error} onRetry={retryWeather} /></div> : <div className='main_wrapper'>
                             <h1>{t('Weather forecast')}</h1>
                             <p className={data.selectedDay ? 'weather-date forecast-date' : 'weather-date'}>{data.day.data.weekday}, {data.day.data.day}</p>

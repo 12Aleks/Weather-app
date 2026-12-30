@@ -1,6 +1,10 @@
-import {convert, formatTime, getLanguage, getLocation, weekWeather} from './location';
+import {convert, formatTime, getLanguage, getLocation, saveLanguagePreference, weekWeather} from './location';
 
 describe('getLanguage', () => {
+    afterEach(() => {
+        localStorage.removeItem('weather-language');
+    });
+
     it('uses a supported language from the browser locale', () => {
         Object.defineProperty(navigator, 'language', {
             configurable: true,
@@ -17,6 +21,22 @@ describe('getLanguage', () => {
         });
 
         expect(getLanguage()).toBe('en');
+    });
+
+    it('uses and persists the manually selected language', () => {
+        Object.defineProperty(navigator, 'language', {
+            configurable: true,
+            value: 'en-US',
+        });
+
+        saveLanguagePreference('pl');
+
+        expect(getLanguage()).toBe('pl');
+        expect(localStorage.getItem('weather-language')).toBe('pl');
+    });
+
+    it('rejects unsupported language preferences', () => {
+        expect(() => saveLanguagePreference('de')).toThrow('Unsupported language: de');
     });
 });
 

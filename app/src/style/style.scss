@@ -36,6 +36,52 @@ h1 {
   margin: .5rem 0;
 }
 
+.language-control {
+  position: relative;
+  z-index: 1002;
+  margin-bottom: .25rem;
+  margin-left: auto;
+
+  .language-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 46px;
+    padding: .25rem .5rem;
+    border: 1px solid rgba(255, 255, 255, .75);
+    border-radius: .25rem;
+    background: #e8e8e8;
+    color: $onix;
+    font: 300 .875rem Oswald, sans-serif;
+    text-align: left;
+
+    &::after {
+      margin-left: auto;
+    }
+  }
+}
+
+.language-menu .dropdown-item:hover,
+.language-menu .dropdown-item:focus,
+.language-menu .dropdown-item:active,
+.language-menu .dropdown-item.active {
+  background-color: #d6d6d6;
+  color: $onix;
+}
+
+.language-menu {
+  width: 46px;
+  min-width: 46px;
+  padding: .25rem 0;
+
+  .dropdown-item {
+    padding: .375rem 0;
+    text-align: center;
+    color: $onix;
+    font: 300 .875rem Oswald, sans-serif;
+  }
+}
+
 p.weather-date {
   margin: 0 0 .5rem;
 }
@@ -147,8 +193,8 @@ p {
           display: flex;
           justify-content: space-around;
           align-items: center;
-          border-top: 2px solid #7575757a;
-          border-bottom: 2px solid #7575757a;
+          border-top: 2px solid rgb(77 76 76 / 48%);
+          border-bottom: 2px solid rgb(77 76 76 / 48%);
 
           .city-search {
             flex: 1 1 auto;
@@ -324,7 +370,7 @@ p {
       justify-content: center;
 
       .form-control {
-        background: #f8f9fa45;
+        background: #e8e8e8;
         border: 1px solid $borderColor;
         font: 500 16px "Oswald", sans-serif;
         letter-spacing: 1.5px;
@@ -654,7 +700,7 @@ p {
     .form{
       input.form-control{
         width: 60%;
-        background: #fff;
+        background: #e8e8e8;
         color: $onix;
       }
 
@@ -669,10 +715,18 @@ p {
 
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 [role="button"]:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
   box-shadow: 0 0 0 5px rgba($onix, .9);
+}
+
+button:focus:not(:focus-visible),
+.btn:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
 }
 
 .form-control:focus-visible {
