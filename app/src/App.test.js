@@ -98,6 +98,30 @@ describe('App language switching', () => {
         delete global.weatherTestI18n;
     });
 
+    it('hides the language selector while the initial weather is loading', async () => {
+        const data = createStore();
+        let finishLoad;
+        getWeatherData.mockImplementation(() => new Promise(resolve => {
+            finishLoad = resolve;
+        }));
+
+        render(
+            <Context.Provider value={{data}}>
+                <App/>
+            </Context.Provider>
+        );
+
+        expect(screen.getByTestId('loader')).toBeInTheDocument();
+        expect(screen.queryByRole('button', {name: 'Language'})).not.toBeInTheDocument();
+        await waitFor(() => expect(getWeatherData).toHaveBeenCalledTimes(1));
+
+        await act(async () => {
+            finishLoad(weatherResponse);
+        });
+
+        expect(await screen.findByRole('button', {name: 'Language'})).toBeInTheDocument();
+    });
+
     it('keeps the current weather visible while fetching the selected language', async () => {
         const data = createStore();
         const renderApp = () => (

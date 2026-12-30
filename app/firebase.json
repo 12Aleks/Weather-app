@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "weather-97994",
     "public": "build",
     "ignore": [
       "firebase.json",

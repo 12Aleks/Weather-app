@@ -165,7 +165,7 @@ const App = observer(() => {
             <Row>
                 <Col md={12} className="px-md-0">
                     <div className={loading ? 'wrapper loading' : 'wrapper'}>
-                        <div className="language-control">
+                        {!loading && <div className="language-control">
                             <Dropdown alignRight onSelect={updateLanguage}>
                                 <Dropdown.Toggle
                                     id="language-picker"
@@ -182,7 +182,7 @@ const App = observer(() => {
                                     ))}
                                 </Dropdown.Menu>
                             </Dropdown>
-                        </div>
+                        </div>}
                         {loading  ? <SunLoader size={96} text={t('Loading weather')} /> : error? <div className='main_wrapper'><Error error={error} onRetry={retryWeather} /></div> : <div className='main_wrapper'>
                             <h1>{t('Weather forecast')}</h1>
                             <p className={data.selectedDay ? 'weather-date forecast-date' : 'weather-date'}>{data.day.data.weekday}, {data.day.data.day}</p>
