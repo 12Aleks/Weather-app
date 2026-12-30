@@ -1,70 +1,51 @@
-# Getting Started with Create React App
+# Weather App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A responsive weather forecast built with React, MobX, Chart.js, and OpenWeather. It supports city search, browser geolocation, localized weather details, daily forecasts, and temperature-unit switching.
 
-## Available Scripts
+## Requirements
 
-In the project directory, you can run:
+- Node.js 20
+- npm
+- OpenWeather API keys with access to Current Weather, 5 day / 3 hour forecast, and One Call API 3.0
 
-### `yarn start`
+## Run locally
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+1. Install dependencies with `npm ci`.
+2. Create an `.env` file in this directory:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+   ```dotenv
+   REACT_APP_KEY=your_openweathermap_api_key
+   REACT_APP_KEY_SECOND=your_openweathermap_one_call_api_key
+   ```
 
-### `yarn test`
+3. Start the development server with `npm start`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+The app runs at `http://localhost:3000`. Geolocation requires browser permission and a secure context (localhost is allowed).
 
-### `yarn build`
+## Checks
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- `npm test -- --watchAll=false --runInBand` runs the automated test suite once.
+- `npm run build` creates the production build in `build/`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+GitHub Actions runs both checks on pushes to `main`/`master` and on pull requests.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Project structure
 
-### `yarn eject`
+- `src/App.js` coordinates loading, current conditions, and selected-day state.
+- `src/weatherApi.js` builds OpenWeather requests and validates API responses.
+- `src/location.js` handles geolocation and forecast/date transformations.
+- `src/components/` contains the weather views and reusable UI.
+- `src/store/` contains the MobX state store.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Deployment
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Firebase Hosting is configured in `firebase.json` to serve the `build/` directory. After authenticating with Firebase CLI and setting the required environment variables, run:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+```sh
+npm run build
+npx firebase deploy --only hosting
+```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## API key security
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Create React App embeds `REACT_APP_*` values in the browser bundle. These keys are public and must not be treated as secrets. Restrict their usage and quotas in OpenWeather, and use a server-side proxy with abuse protection before relying on this app for public production traffic.

@@ -15,10 +15,7 @@ import {getSeasonalBackground} from "./season";
 import {loadSavedCity, saveCityPreference} from "./cityPreference";
 import {Context} from "./index";
 import Error from "./components/error";
-
-
-const KEY = process.env.REACT_APP_KEY;
-const KEY_S = process.env.REACT_APP_KEY_SECOND;
+import {getWeatherData} from "./weatherApi";
 
 const App = observer(() => {
     const {data} = useContext(Context);
@@ -44,27 +41,16 @@ const App = observer(() => {
                 throw new Error('Unable to determine valid coordinates');
             }
 
-            const urls = [
-                `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&lang=${lang}&units=${temp}&appid=${KEY}`,
-                `https://api.openweathermap.org/data/3.0/onecall?lat=${latitude}&lon=${longitude}&lang=${lang}&units=${temp}&appid=${KEY_S}`,
-                `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&lang=${lang}&units=${temp}&appid=${KEY}`,
-            ];
-            const responses = await Promise.all(urls.map(url => fetch(url)));
-            const results = await Promise.all(responses.map(async response => {
-                const result = await response.json();
-                if (!response.ok) {
-                    throw new Error(result.message || 'Weather service request failed');
-                }
-                return result;
-            }));
-
             if (currentRequestId !== requestId.current) return;
 
-            const [currentData, futureData, forecastData] = results;
-            if (!currentData.main || !currentData.sys || !currentData.weather ||
-                !futureData.daily || !forecastData.list) {
-                throw new Error('Weather service returned incomplete data');
-            }
+            const {currentData, futureData, forecastData} = await getWeatherData({
+                latitude,
+                longitude,
+                lang,
+                units: temp,
+            });
+
+            if (currentRequestId !== requestId.current) return;
 
             if (city) {
                 saveCityPreference(city);

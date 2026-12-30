@@ -1,20 +1,8 @@
-const KEY = process.env.REACT_APP_KEY;
+import {getCityCoordinates} from './weatherApi';
 
 export async function getLocation(value) {
     if (value) {
-        const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(value)}&appid=${KEY}`);
-        const result = await response.json();
-
-        if (!response.ok || !result.coord) {
-            throw new Error(result.message || 'Unable to find the requested city');
-        }
-
-        return {
-            coords: {
-                latitude: result.coord.lat,
-                longitude: result.coord.lon,
-            },
-        };
+        return getCityCoordinates(value);
     } else {
         if (!navigator.geolocation) {
             throw new Error('Geolocation is not supported by this browser');
