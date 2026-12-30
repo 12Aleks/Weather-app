@@ -21,11 +21,22 @@ const ListDays = observer(({day, index, setSelected}) => {
             dayDate: {long, weekday}
         });
     };
+    const handleKeyDown = event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            getDay(index, long, weekday);
+        }
+    };
+
     return (
         <div
             style={{width: 20 + '%'}}
             className={data.active === index? 'day active': 'day'}
             onClick={() => getDay(index, long, weekday)}
+            onKeyDown={handleKeyDown}
+            role="button"
+            tabIndex={0}
+            aria-pressed={data.active === index}
         >
             {index ? <div><p>{weekday}</p>
                     <p>{long}</p></div>:

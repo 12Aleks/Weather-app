@@ -1,4 +1,4 @@
-import {convert, formatTime, getLanguage, getLocation} from './location';
+import {convert, formatTime, getLanguage, getLocation, weekWeather} from './location';
 
 describe('getLanguage', () => {
     it('uses a supported language from the browser locale', () => {
@@ -61,5 +61,39 @@ describe('localized weather times', () => {
             day: '01 January',
         });
         expect(formatTime('en-GB', 0, 3600)).toBe('01:00');
+    });
+});
+
+describe('weekWeather', () => {
+    const forecast = [
+        {
+            dt_txt: '2025-01-01 00:00:00',
+            main: {temp: 1.2},
+            weather: [{icon: '01d', description: 'clear sky'}],
+        },
+        {
+            dt_txt: '2025-01-01 03:00:00',
+            main: {temp: -1.1},
+            weather: [{icon: '02d', description: 'few clouds'}],
+        },
+        {
+            dt_txt: '2025-01-02 00:00:00',
+            main: {temp: 4},
+            weather: [{icon: '03d', description: 'scattered clouds'}],
+        },
+    ];
+
+    it('transforms only the selected day into chart data', () => {
+        expect(weekWeather(forecast, 0)).toEqual({
+            temps: [2, -1],
+            images: ['01d', '02d'],
+            descriptions: ['clear sky', 'few clouds'],
+            index: 0,
+            time: ['00:00', '03:00'],
+        });
+    });
+
+    it('reports when the requested day is not in the forecast', () => {
+        expect(() => weekWeather(forecast, 2)).toThrow('Forecast is not available for the selected day');
     });
 });

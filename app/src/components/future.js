@@ -14,8 +14,8 @@ const Future = observer(() => {
 
     const {data} = useContext(Context);
 
-    const [weather, setWeather] = useState(null);
-    const [options, setOptions] = useState(null);
+    const [weather, setWeather] = useState(() => ({labels: [], datasets: []}));
+    const [options, setOptions] = useState(() => ({responsive: true}));
     const {temps, images, descriptions, time} = data.selectedDay.rez;
 
     const chart = useCallback((temps, gradient, time) => {
@@ -56,8 +56,10 @@ const Future = observer(() => {
             },
             layout: {
                 padding: {
-                    top: '5',
-                    bottom: '20',
+                    top: 20,
+                    right: 20,
+                    bottom: 20,
+                    left: 20,
                 }
             },
 
@@ -66,24 +68,27 @@ const Future = observer(() => {
                     display: false
                 },
                 datalabels: {
+                    display: context => {
+                        const isNarrowChart = context.chart.width < 400;
+                        const hasManyPoints = context.dataset.data.length > 5;
+
+                        if (isNarrowChart && hasManyPoints && context.dataIndex % 2 !== 0) {
+                            return false;
+                        }
+
+                        return 'auto';
+                    },
                     color: '#343E3D',
                     backgroundColor: 'rgba(245, 245, 245, 0.96)',
                     borderRadius: 2,
                     padding: 2,
+                    font: context => ({
+                        weight: '500',
+                        size: context.chart.width < 400 ? 10 : 12,
+                    }),
                     formatter: (val) => {
                         return val + ` ${data.temp !== 'metric' ? `\u2109` : '\u2103'}`
                     },
-                    labels: {
-                        title: {
-                            font: {
-                                weight: '500',
-                                size: '12'
-                            }
-                        },
-                        value: {
-                            color: '#343E3D',
-                        }
-                    }
                 },
             },
         })
