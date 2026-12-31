@@ -22,7 +22,12 @@ const Current = observer(() => {
             </div>
             <div className='temp_wrapper'>
                 <div className='wind'>
-                    <p>{t('Wind')}: {wind.speed} <span>{data.temp !== 'metric' ?`${t('H')}`:  `${t('M')}`}</span></p>
+                    <p>
+                        <span className='wind-label'>{t('Wind')}:</span>{' '}
+                        <span className='wind-value'>
+                            {wind.speed} <span>{data.temp !== 'metric' ? t('H') : t('M')}</span>
+                        </span>
+                    </p>
                 </div>
                 <h2 className="temp">{curTemp}
                     <span>{data.temp !== 'metric' ? '\u2109' : '\u2103'}</span>

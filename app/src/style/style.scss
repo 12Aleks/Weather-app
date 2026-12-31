@@ -108,15 +108,25 @@ p {
   z-index: 1;
 
   > .row {
+    position: relative;
+    z-index: 2;
     width: 100%;
     min-width: 0;
+  }
+
+  .night-overlay {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+    background: rgba(8, 15, 32, .24);
   }
 
   &:before {
     content: "";
     position: absolute;
     background: inherit;
-    z-index: auto;
+    z-index: 0;
     top: 0;
     left: 0;
     right: 0;
@@ -517,6 +527,14 @@ p {
       }
 
       .main {
+        .data > p:first-child,
+        .current_wrapper .wind p,
+        .current_wrapper .min_max p,
+        .current_wrapper p.description {
+          line-height: 1.25;
+          min-height: 1.75em;
+        }
+
         .data {
           flex-wrap: wrap;
           justify-content: center;
@@ -575,6 +593,15 @@ p {
         .current_wrapper {
           gap: 8px;
           align-items: center;
+
+          .wind p {
+            min-height: 2.5em;
+          }
+
+          .wind-label,
+          .wind-value {
+            display: block;
+          }
 
           .img_wrapper,
           .temp_wrapper {

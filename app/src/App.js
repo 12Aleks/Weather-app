@@ -21,6 +21,8 @@ const App = observer(() => {
     const {data} = useContext(Context);
     const {t, i18n} = useTranslation();
     const lang = (i18n.resolvedLanguage || i18n.language || getLanguage()).slice(0, 2).toLowerCase();
+    const weatherIcon = data.today && data.today.icon;
+    const isDarkTime = Boolean(weatherIcon && weatherIcon.endsWith('n'));
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const requestId = useRef(0);
@@ -162,6 +164,7 @@ const App = observer(() => {
 
     return (
         <Container fluid style={{backgroundImage: `url(${getSeasonalBackground(new Date(), data.today && data.today.latitude)})`}} className={error && 'error'}>
+            {isDarkTime && <div className="night-overlay" aria-hidden="true" />}
             <Row>
                 <Col md={12} className="px-md-0">
                     <div className={loading ? 'wrapper loading' : 'wrapper'}>

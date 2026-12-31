@@ -52,7 +52,7 @@ const weatherResponse = {
         name: 'Warsaw',
         main: {temp: 10},
         sys: {country: 'PL', sunrise: 1, sunset: 2},
-        weather: [{icon: '01d', description: 'clear sky'}],
+        weather: [{icon: '10d', main: 'Rain', description: 'light rain'}],
         wind: {speed: 2},
         timezone: 0,
     },
@@ -105,7 +105,7 @@ describe('App language switching', () => {
             finishLoad = resolve;
         }));
 
-        render(
+        const {container} = render(
             <Context.Provider value={{data}}>
                 <App/>
             </Context.Provider>
@@ -120,6 +120,31 @@ describe('App language switching', () => {
         });
 
         expect(await screen.findByRole('button', {name: 'Language'})).toBeInTheDocument();
+        expect(container.querySelector('.night-overlay')).not.toBeInTheDocument();
+    });
+
+    it('darkens the background for nighttime weather', async () => {
+        const data = createStore();
+        const nightWeatherResponse = {
+            ...weatherResponse,
+            currentData: {
+                ...weatherResponse.currentData,
+                weather: weatherResponse.currentData.weather.map(weather => ({
+                    ...weather,
+                    icon: '10n',
+                })),
+            },
+        };
+        getWeatherData.mockResolvedValue(nightWeatherResponse);
+
+        const {container} = render(
+            <Context.Provider value={{data}}>
+                <App/>
+            </Context.Provider>
+        );
+
+        await screen.findByRole('heading', {name: 'Weather forecast'});
+        expect(container.querySelector('.night-overlay')).toBeInTheDocument();
     });
 
     it('keeps the current weather visible while fetching the selected language', async () => {
